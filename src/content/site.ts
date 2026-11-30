@@ -107,7 +107,6 @@ export const navGroups: NavGroup[] = [
     title: "Attend",
     items: [
       { label: "Registration", href: "/registration/" },
-      { label: "Register", href: "/register/" },
       { label: "Programme Schedule", href: "/programme-schedule/" },
       { label: "Venue", href: "/venue/" },
       { label: "Contact", href: "/contact/" },

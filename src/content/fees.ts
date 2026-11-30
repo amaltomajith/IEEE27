@@ -45,7 +45,7 @@ export const accommodation =
 export const formatFee = (n: number, region: Region) =>
   region === "international" ? `$${n}` : `₹${n.toLocaleString("en-IN")}`;
 
-/* Registration form (/register/): the categories a delegate picks, and the payment link for each window. */
+/* Registration form (on /registration/): the categories a delegate picks, and the payment link for each window. */
 
 /** What the form offers; each maps to a row of the fee table above. */
 export const registrationCategories = [

@@ -4,28 +4,30 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { PillButton } from "@/components/ui/PillButton";
 import { FeeMatrix } from "@/components/pages/FeeMatrix";
+import { RegistrationForm } from "@/components/pages/RegistrationForm";
 import { accommodation, feeNotes } from "@/content/fees";
 import { site } from "@/content/site";
 import { MailLink } from "@/components/ui/MailLink";
 import { EmailText } from "@/components/ui/EmailText";
 import { keep } from "@/lib/keep";
 
-export const metadata: Metadata = { title: "Registration", description: "Registration fees for IIC 2027: CHRIST-affiliated, non-CHRIST and foreign delegates, early bird and regular." };
+export const metadata: Metadata = { title: "Registration", description: "Register for IIC 2027: enter your details to get your fee and payment link, and see all fees for CHRIST-affiliated, non-CHRIST and foreign delegates." };
 
 export default function RegistrationPage() {
   return (
     <>
-      <PageHero title="Registration Fees" emphasis="Fees" crumbs={[{ label: "Registration" }]} intro={
+      <PageHero title="Registration" emphasis="Registration" crumbs={[{ label: "Registration" }]} intro={
           <>
             <span className="block">{keep("Early bird rates close on 15 January 2027.")}</span>
             <span className="block">{keep("Regular registration closes on 30 January 2027.")}</span>
           </>
         }
       />
-      <section className="wrap pb-[clamp(40px,5vw,72px)]">
-        <PillButton href="/register/" variant="brand">Register Now</PillButton>
+      <section className="wrap pb-[clamp(64px,8vw,130px)]">
+        <RegistrationForm />
       </section>
       <section className="wrap pb-[clamp(56px,7vw,110px)]">
+        <h2 className="t-h2 mb-[clamp(24px,3vw,40px)]">All Registration Fees</h2>
         <FeeMatrix />
       </section>
       <section className="wrap grid gap-3 pb-[clamp(64px,8vw,130px)] lg:grid-cols-[1.1fr_1fr]">
