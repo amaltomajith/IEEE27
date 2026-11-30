@@ -22,7 +22,7 @@ export const faq = [
   },
   {
     q: "What does the registration fee include?",
-    a: "The conference kit, access to all sessions, lunch, and refreshments. GST is excluded for CHRIST-affiliated participants and added at billing for everyone else.",
+    a: "The conference kit, access to all sessions, lunch, and refreshments. GST is excluded for CHRIST-affiliated participants and already included in the fees for non-CHRIST national delegates.",
   },
   {
     q: "Is accommodation available?",

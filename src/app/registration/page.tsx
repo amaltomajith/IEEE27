@@ -22,6 +22,9 @@ export default function RegistrationPage() {
           </>
         }
       />
+      <section className="wrap pb-[clamp(40px,5vw,72px)]">
+        <PillButton href="/register/" variant="brand">Register Now</PillButton>
+      </section>
       <section className="wrap pb-[clamp(56px,7vw,110px)]">
         <FeeMatrix />
       </section>

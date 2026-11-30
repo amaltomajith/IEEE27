@@ -242,3 +242,15 @@ p { text-wrap: pretty; }
 
 /* Footer: the page background cooling into a pale CHRIST blue. */
 .footer-bg { background: linear-gradient(to bottom, var(--color-paper), var(--color-gray) 30%, #e3e9f3); }
+
+/* Pre-paint cover for the home intro (set in app/layout.tsx, lifted by the loader). The timed lift is a
+   safety net: if scripts never run, the page still shows. */
+html.intro-pending body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: var(--color-paper);
+  animation: intro-cover-lift 0.3s ease 4s forwards;
+}
+@keyframes intro-cover-lift { to { opacity: 0; visibility: hidden; } }

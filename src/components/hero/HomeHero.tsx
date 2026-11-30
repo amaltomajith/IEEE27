@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpenText, Monitor } from "@phosphor-icons/react/dist/ssr";
 import { HeroEngine } from "./engine";
-import { Loader, LOADER_SKEW } from "./Loader";
+import { Loader, LOADER_SKEW, liftIntroCover } from "./Loader";
 import { slashX } from "./slash";
 import { CampusFilmBeside, filmProgress } from "@/components/home/CampusFilm";
 import { Countdown } from "@/components/home/Countdown";
@@ -128,6 +128,7 @@ export function HomeHero() {
 
     let loaderTimeout: ReturnType<typeof setTimeout> | undefined;
     if (!eng) {
+      liftIntroCover();
       setMode("static");
       setHeroIn(true);
       setFilmIn(true);
@@ -164,6 +165,7 @@ export function HomeHero() {
         loaderTimeout = setTimeout(() => loaderLock.current?.(), 11000);
         setLoader("load");
       } else {
+        liftIntroCover();
         eng.intro = 1;
         setHeroIn(true);
         setFilmIn(true);
@@ -195,6 +197,7 @@ export function HomeHero() {
     return () => {
       off();
       io.disconnect();
+      liftIntroCover();
       clearTimeout(loaderTimeout);
       loaderLock.current?.();
       loaderLock.current = null;

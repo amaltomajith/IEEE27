@@ -87,7 +87,7 @@ function Film({ live }: { live: boolean }) {
  * to the slash, the rest bleeds off the viewport. Landscape screens only.
  *
  * It stays shut while the intro's slash travels into the hero, then opens once it lands (`shown`):
- * a brand-blue sheet slides out from the slash's edge, front parallel to it, and clears to the film.
+ * a wipe runs out from the slash's edge, front parallel to it, uncovering the film as it settles from a slight zoom.
  */
 export function CampusFilmBeside({ shown }: { shown: boolean }) {
   const [geo, setGeo] = useState<{ left: number; top: number; w: number; h: number; t: number; clip: string } | null>(null);
@@ -150,16 +150,10 @@ export function CampusFilmBeside({ shown }: { shown: boolean }) {
       >
         <div
           className="absolute inset-0"
-          style={settled ? undefined : { transform: shown ? "none" : "scale(1.08)", transformOrigin: "0 50%", transition: `transform 1.8s cubic-bezier(.16,1,.3,1)` }}
+          style={settled ? undefined : { transform: shown ? "none" : "scale(1.06) translateX(-2%)", transformOrigin: "0 50%", transition: `transform 2s cubic-bezier(.16,1,.3,1)` }}
         >
           <Film live={shown} />
         </div>
-        {!settled && (
-          <div
-            className="absolute inset-0 bg-brand"
-            style={{ opacity: shown ? 0 : 1, transition: `opacity .9s ease .5s` }}
-          />
-        )}
       </div>
     </div>
   );

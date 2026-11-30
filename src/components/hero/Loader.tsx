@@ -18,16 +18,22 @@ type Props = {
   phase: "load" | "out";
 };
 
-/** Loader: "/IIC.2027" rises in while a liquid wave fills the slash; a ring counts to 100. */
+/** Lifts the pre-paint cover set by the inline script in app/layout.tsx (see globals.css). */
+export function liftIntroCover() {
+  document.documentElement.classList.remove("intro-pending");
+}
+
+/** Loader: "/IIC.2027" rises in while the slash fills from the base; a hairline and counter track progress. */
 export function Loader({ ready, progress, onComplete, phase }: Props) {
   const slash = useRef<HTMLSpanElement>(null);
-  const wave = useRef<SVGPathElement>(null);
-  const ring = useRef<SVGCircleElement>(null);
+  const fill = useRef<HTMLSpanElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
   const num = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
   const done = useRef(false);
 
   useEffect(() => {
+    liftIntroCover();
     requestAnimationFrame(() => setShown(true));
     let total = 0, ok = 0, capped = false;
     const track = (p: Promise<unknown>) => {
@@ -48,17 +54,13 @@ export function Loader({ ready, progress, onComplete, phase }: Props) {
       const target = Math.min(Math.min(1, (now - t0) / MIN), loaded);
       s += (target - s) * (1 - Math.pow(0.86, frameFactor()));
       if (target >= 1 && s > 0.985) s = 1;
-      const lvl = 100 - s * 104, amp = (1 - s) * 6 + 1.2, ph = now / 260;
-      let d = "M0 100 L0 " + (lvl + Math.sin(ph) * amp).toFixed(2);
-      for (let x = 10; x <= 100; x += 10)
-        d += " L" + x + " " + (lvl + Math.sin(ph + x * 0.09) * amp + Math.sin(ph * 1.7 + x * 0.05) * amp * 0.4).toFixed(2);
-      wave.current?.setAttribute("d", d + " L100 100 Z");
-      const pct = Math.round(s * 100);
-      if (ring.current) ring.current.style.strokeDashoffset = String(100 - pct);
-      if (num.current) num.current.textContent = String(pct);
+      // One measured fill, not a wave: the slash and the hairline move together.
+      if (fill.current) fill.current.style.transform = `translate3d(0, ${((1 - s) * 100).toFixed(2)}%, 0)`;
+      if (bar.current) bar.current.style.transform = `scaleX(${s.toFixed(4)})`;
+      if (num.current) num.current.textContent = String(Math.round(s * 100)).padStart(3, "0");
       if (s >= 1 && !done.current) {
         if (!t100) t100 = now;
-        if (now - t100 > 120) {
+        if (now - t100 > 180) {
           done.current = true;
           off();
           if (slash.current) onComplete(slash.current);
@@ -80,41 +82,34 @@ export function Loader({ ready, progress, onComplete, phase }: Props) {
   }, [ready, progress, onComplete]);
 
   const out = phase === "out";
+  const ease = "cubic-bezier(.76,0,.24,1)";
   return (
-    <div
-      aria-hidden
-      className={`pointer-events-none fixed inset-0 z-[90] grid place-items-center transition-colors duration-[240ms] ${out ? "bg-transparent" : "bg-paper"}`}
-    >
-      <div className={`absolute inset-0 transition-opacity duration-500 ${out ? "opacity-0" : ""}`}>
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[90] grid place-items-center">
+      {/* The hero behind is the same paper and field, so this clears quickly (before the slash leaves at 250ms) without a visible cut. */}
+      <div
+        className="absolute inset-0 bg-paper"
+        style={{ opacity: out ? 0 : 1, transition: "opacity .24s ease" }}
+      >
         <Field />
       </div>
       <div className="relative flex items-baseline text-[clamp(72px,15vw,250px)] leading-none tracking-[-0.05em] text-ink">
         <span
           ref={slash}
-          className={`relative mr-[0.12em] inline-block h-[0.74em] w-[0.17em] overflow-hidden rounded-[0.025em] bg-brand/20 transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"} ${out ? "invisible delay-[250ms]" : ""}`}
-          style={{ transform: `skewX(-${LOADER_SKEW}deg)` }}
+          className={`relative mr-[0.12em] inline-block h-[0.74em] w-[0.17em] overflow-hidden rounded-[0.025em] bg-brand/[0.12] ${shown ? "opacity-100" : "opacity-0"} ${out ? "invisible" : ""}`}
+          // Held until the paper has cleared and the hero's ribbon has taken over at the same spot (engine handoff DELAY), so there is no blank frame.
+          style={{ transform: `skewX(-${LOADER_SKEW}deg)`, transition: out ? "visibility 0s linear .26s" : "opacity .5s ease" }}
         >
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-            <path ref={wave} className="fill-brand" d="M0 100 L100 100 Z" />
-          </svg>
+          <span ref={fill} className="absolute inset-0 bg-brand will-change-transform" style={{ transform: "translate3d(0,100%,0)" }} />
         </span>
-        <span
-          className="flex items-baseline font-display [font-variant-numeric:lining-nums]"
-          style={{
-            clipPath: out ? "inset(0 0 0 100%)" : "inset(-20% -5% -20% 0)",
-            transform: out ? "translateX(28px)" : "none",
-            filter: out ? "blur(4px)" : "none",
-            opacity: out ? 0.6 : 1,
-            transition: "clip-path .8s cubic-bezier(.76,0,.24,1) .25s, transform .8s cubic-bezier(.76,0,.24,1) .25s, filter .8s ease .25s, opacity .8s ease .25s",
-          }}
-        >
+        <span className="flex items-baseline font-display [font-variant-numeric:lining-nums]">
           {LETTERS.map((l, i) => (
             <span key={i} className="inline-block overflow-hidden pb-[0.06em]">
               <span
                 className={`inline-block ${i < 3 ? "font-bold" : "font-semibold"} ${l === "." ? "text-brand" : ""}`}
                 style={{
-                  transform: shown ? "none" : "translateY(112%) rotate(6deg)",
-                  transition: `transform .9s cubic-bezier(.16,1,.3,1) ${i * 55}ms`,
+                  // In: rise from below, left to right. Out: lift away upward through the same mask, so the slash is left alone.
+                  transform: out ? "translateY(-108%)" : shown ? "none" : "translateY(108%)",
+                  transition: out ? `transform .6s ${ease} ${i * 28}ms` : `transform .9s cubic-bezier(.16,1,.3,1) ${120 + i * 45}ms`,
                 }}
               >
                 {l}
@@ -124,20 +119,19 @@ export function Loader({ ready, progress, onComplete, phase }: Props) {
         </span>
       </div>
       <div
-        className={`absolute right-[4vw] bottom-[5vh] grid aspect-square w-[clamp(110px,12vw,190px)] place-items-center transition-[opacity,transform] duration-500 ${out ? "scale-90 opacity-0" : ""}`}
+        className="absolute inset-x-[4vw] bottom-[5vh] flex items-end justify-between gap-6 text-ink"
+        style={{ opacity: out ? 0 : shown ? 1 : 0, transition: `opacity ${out ? ".3s" : ".6s"} ease ${shown && !out ? ".35s" : "0s"}` }}
       >
-        <svg viewBox="0 0 120 120" className="absolute inset-0 size-full -rotate-90">
-          <circle cx="60" cy="60" r="54" fill="none" stroke="rgb(19 52 122 / 0.12)" strokeWidth="5" />
-          <circle ref={ring} cx="60" cy="60" r="54" fill="none" stroke="#13347a" strokeWidth="8" strokeLinecap="round" pathLength={100} strokeDasharray="100" strokeDashoffset="100" />
-        </svg>
-        <span className="mono flex items-start text-[clamp(28px,2.7vw,44px)] text-ink">
-          <b ref={num} className="font-normal">0</b>
-          <small className="mt-[0.15em] text-[0.42em] opacity-55">%</small>
+        <p className="text-[12px] font-semibold tracking-[0.2em] text-gold uppercase">March 2-3, 2027 &middot; Hybrid</p>
+        <span className="mono flex items-baseline gap-1 text-[clamp(18px,1.5vw,24px)] leading-none">
+          <b ref={num} className="font-semibold">000</b>
+          <small className="text-[0.6em] opacity-50">%</small>
+        </span>
+        {/* Hairline progress along the foot of the screen. */}
+        <span className="absolute inset-x-0 -bottom-[clamp(12px,2vh,20px)] h-px bg-ink/10">
+          <span ref={bar} className="absolute inset-0 origin-left bg-brand" style={{ transform: "scaleX(0)" }} />
         </span>
       </div>
-      <p className={`absolute bottom-[6vh] left-[4vw] text-[12px] font-semibold tracking-[0.2em] text-gold uppercase transition-opacity duration-300 ${out ? "opacity-0" : ""}`}>
-        March 2-3, 2027 &middot; Hybrid
-      </p>
     </div>
   );
 }

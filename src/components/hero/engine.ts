@@ -482,7 +482,7 @@ export class HeroEngine {
 
   /**
    * Starts the worm from the loader's slash element. Calls `onGo` when the headline
-   * should reveal (t > .72) and `onDone` when the bar has landed.
+   * should reveal (t > .5) and `onDone` when the bar has landed.
    */
   handoff(slashEl: HTMLElement, skewDeg: number, onGo: () => void, onDone: () => void) {
     const D = 2250, DELAY = 250;
@@ -513,7 +513,7 @@ export class HeroEngine {
     const off = onFrame((now) => {
       if (!this.IX) return;
       this.IX.t = Math.max(0, (now - t0 - DELAY) / D);
-      if (!went && this.IX.t > 0.72) {
+      if (!went && this.IX.t > 0.5) {
         went = true;
         onGo();
       }

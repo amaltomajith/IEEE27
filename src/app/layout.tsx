@@ -32,7 +32,16 @@ export const viewport: Viewport = { themeColor: "#f3f5f9", colorScheme: "only li
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${poppins.variable}`}>
+    <html lang="en" className={`${cormorant.variable} ${poppins.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Before first paint: cover the home page with plain paper when the intro will play, so the header and
+            hero never flash before the loader mounts. The loader lifts it (hero/Loader.tsx); CSS lifts it anyway after 4s. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(location.pathname==="/"&&sessionStorage.getItem("iic-intro-seen")!=="1"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-pending")}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <a
           href="#main"
