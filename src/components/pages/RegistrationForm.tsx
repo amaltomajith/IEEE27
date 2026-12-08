@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ArrowSquareOut, Check, Copy, IdentificationCard, X } from "@phosphor-icons/react";
+import { ArrowSquareOut, Check, Copy } from "@phosphor-icons/react";
 import {
   activeLink,
   feeDeadlines,
@@ -52,26 +52,20 @@ function Row({ label, htmlFor, hint, children }: { label: string; htmlFor: strin
 const fmtDate = (iso: string) => new Date(iso + "T12:00:00+05:30").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 /**
- * Registration: name, designation, affiliation (CHRIST delegates add their ID card), and category.
- * Once those are in, it shows the fee for the window that is open now, the exact category to pick on the
- * payment portal, and how to get through the portal. Nothing is sent from this page: the portal collects the details.
+ * Registration finder: affiliation, where the delegate joins from, and category. Those three set the fee for the
+ * window open now and the exact entry to pick on the payment portal, with the steps through it.
+ * Nothing is collected here: the portal takes the delegate's details and payment.
  */
 export function RegistrationForm() {
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
-  const [name, setName] = useState("");
-  const [designation, setDesignation] = useState("");
   const [affiliation, setAffiliation] = useState<Affiliation>("");
   const [origin, setOrigin] = useState<Origin>("");
   const [category, setCategory] = useState<RegistrationCategory | "">("");
-  const [card, setCard] = useState<{ file: File; url: string } | null>(null);
   // The open window depends on today's date, so it is worked out in the browser, not at build time.
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => setNow(Date.now()), []);
-  useEffect(() => () => {
-    if (card) URL.revokeObjectURL(card.url);
-  }, [card]);
 
   const christ = affiliation === "christ";
   const region: Region | null = christ ? "christ" : affiliation === "non-christ" && origin ? origin : null;
@@ -80,21 +74,6 @@ export function RegistrationForm() {
   const tier = link === "regular" ? "regular" : "early";
   const fee = row && region ? (region === "christ" ? row.christ : row[region][tier]) : undefined;
 
-  const missing = [
-    !name.trim() && "your name",
-    !designation.trim() && "your designation",
-    !affiliation && "your affiliation",
-    affiliation === "non-christ" && !origin && "where you are joining from",
-    christ && !card && "your CHRIST ID card",
-    !category && "a category",
-  ].filter(Boolean) as string[];
-
-  const pickCard = (f: File | undefined) => {
-    if (!f) return;
-    if (!f.type.startsWith("image/")) return;
-    setCard({ file: f, url: URL.createObjectURL(f) });
-  };
-
   return (
     <div className="grid gap-3 lg:grid-cols-[1.25fr_1fr] lg:items-start">
       <form
@@ -102,13 +81,8 @@ export function RegistrationForm() {
         onSubmit={(e) => e.preventDefault()}
         className="grid gap-6 rounded-[var(--radius-l)] bg-white p-[clamp(24px,3vw,48px)] ring-1 ring-ink/5"
       >
-        <h2 className="t-h3">Your Details</h2>
-        <Row label="Name" htmlFor={id("name")}>
-          <input id={id("name")} className={control} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Full name, as it should appear on the certificate" required />
-        </Row>
-        <Row label="Designation" htmlFor={id("designation")}>
-          <input id={id("designation")} className={control} value={designation} onChange={(e) => setDesignation(e.target.value)} autoComplete="organization-title" placeholder="e.g. Assistant Professor, MTech student" required />
-        </Row>
+        <h2 className="t-h3">Find Your Fee</h2>
+        <p className="-mt-3 text-sm text-muted">Answer these to see your fee. Your details and payment are taken on the bank&rsquo;s portal.</p>
         <Row label="Affiliation" htmlFor={id("affiliation")}>
           <Select id={id("affiliation")} value={affiliation} required onChange={(v) => setAffiliation(v as Affiliation)}>
             <option value="" disabled>Select affiliation</option>
@@ -116,44 +90,6 @@ export function RegistrationForm() {
             <option value="non-christ">Non-CHRIST Affiliated</option>
           </Select>
         </Row>
-
-        {christ && (
-          <Row
-            label="CHRIST ID Card"
-            htmlFor={id("card")}
-            hint="A clear photo of the front of your ID card. It stays on your device; keep it ready for the payment page."
-          >
-            {card ? (
-              <div className="flex items-center gap-4 rounded-[14px] p-3 ring-1 ring-ink/15">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={card.url} alt="Your CHRIST ID card" className="h-16 w-24 flex-none rounded-[8px] object-cover ring-1 ring-ink/10" />
-                <p className="min-w-0 flex-1 truncate text-sm text-ink">{card.file.name}</p>
-                <button type="button" onClick={() => setCard(null)} className="grid size-9 flex-none place-items-center rounded-full text-ink/60 hover:bg-gray hover:text-ink" aria-label="Remove ID card">
-                  <X size={18} />
-                </button>
-              </div>
-            ) : (
-              <label
-                htmlFor={id("card")}
-                className="flex cursor-pointer items-center gap-4 rounded-[14px] border border-dashed border-ink/25 p-4 transition-colors hover:border-brand-ink hover:bg-brand-soft/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-ink"
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  pickCard(e.dataTransfer.files[0]);
-                }}
-              >
-                <span className="grid size-12 flex-none place-items-center rounded-[12px] bg-brand-soft text-brand-ink">
-                  <IdentificationCard size={24} weight="duotone" />
-                </span>
-                <span className="text-sm">
-                  <span className="block font-medium text-ink">Upload ID card picture</span>
-                  <span className="text-muted">JPG or PNG. Click to choose, or drop it here.</span>
-                </span>
-                <input id={id("card")} type="file" accept="image/*" className="sr-only" onChange={(e) => pickCard(e.target.files?.[0])} />
-              </label>
-            )}
-          </Row>
-        )}
 
         {affiliation === "non-christ" && (
           <Row label="Joining From" htmlFor={id("origin")} hint="Foreign delegates pay in USD.">
@@ -177,13 +113,12 @@ export function RegistrationForm() {
         </Row>
       </form>
 
-      <Summary fee={fee} region={region} portalEntry={region && category ? portalCategory(region, category) : null} link={link} tier={tier} missing={missing} />
+      <Summary fee={fee} region={region} portalEntry={region && category ? portalCategory(region, category) : null} link={link} tier={tier} />
     </div>
   );
 }
 
-function Summary({ fee, region, portalEntry, link, tier, missing }: { fee: number | null | undefined; region: Region | null; portalEntry: string | null; link: LinkKey | "soon" | "closed" | null; tier: "early" | "regular"; missing: string[] }) {
-  const ready = missing.length === 0;
+function Summary({ fee, region, portalEntry, link, tier }: { fee: number | null | undefined; region: Region | null; portalEntry: string | null; link: LinkKey | "soon" | "closed" | null; tier: "early" | "regular" }) {
   const notApplicable = fee === null;
 
   let body: React.ReactNode;
@@ -209,9 +144,7 @@ function Summary({ fee, region, portalEntry, link, tier, missing }: { fee: numbe
       const k = region === "christ" ? "christ" : "early";
       action = <Note>Registration opens on {keep(fmtDate(registrationWindows[k].opens))}.</Note>;
     } else if (link !== "closed") {
-      action = !ready ? (
-        <Note>Add {listOf(missing)} to continue.</Note>
-      ) : (
+      action = (
         <div className="mt-8">
           {portalEntry && <PortalEntry entry={portalEntry} />}
           <a href={paymentPortal.url} target="_blank" rel="noopener noreferrer" className="btn btn--brand mt-6">
@@ -229,7 +162,7 @@ function Summary({ fee, region, portalEntry, link, tier, missing }: { fee: numbe
                 In <b className="font-semibold text-ink">Select Category</b>, choose the entry shown above. The conference&rsquo;s entries start with &ldquo;Intl. Interdisc. Conf.&rdquo;; ignore other events such as &ldquo;ECE ISSF Conf.&rdquo;.
               </>,
               <>Type the captcha code and press <b className="font-semibold text-ink">Continue</b>.</>,
-              <>Enter the same details as on this form{region === "christ" ? ", keep your CHRIST ID card ready," : ""} and pay {formatFee(fee as number, region)}.</>,
+              <>Enter your details and pay {formatFee(fee as number, region)}.</>,
               <>Save the receipt. You can download it again later with <b className="font-semibold text-ink">Get Receipt</b> on the portal.</>,
             ].map((step, i) => (
               <li key={i} className="flex gap-3">
@@ -295,5 +228,3 @@ function PortalEntry({ entry }: { entry: string }) {
 }
 
 const Note = ({ children }: { children: React.ReactNode }) => <p className="mt-6 rounded-[14px] bg-white/70 px-4 py-3 text-sm text-ink/80 ring-1 ring-ink/5">{children}</p>;
-
-const listOf = (xs: string[]) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
