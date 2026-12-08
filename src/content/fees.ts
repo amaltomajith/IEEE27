@@ -45,7 +45,7 @@ export const accommodation =
 export const formatFee = (n: number, region: Region) =>
   region === "international" ? `$${n}` : `₹${n.toLocaleString("en-IN")}`;
 
-/* Registration form (on /registration/): the categories a delegate picks, and the payment link for each window. */
+/* Registration form (on /registration/): the categories a delegate picks, the windows, and the payment portal. */
 
 /** What the form offers; each maps to a row of the fee table above. */
 export const registrationCategories = [
@@ -59,24 +59,37 @@ export type RegistrationCategory = (typeof registrationCategories)[number]["v"];
 
 export type LinkKey = "christ" | "early" | "regular";
 
-/**
- * The three payment links and when each is open (dates inclusive, IST).
- * TODO: paste each payment portal URL into `url`; until then the form says the link is coming soon.
- */
-export const registrationLinks: Record<LinkKey, { label: string; url: string; opens: string; closes: string }> = {
-  christ: { label: "CHRIST Affiliated registration", url: "", opens: "2026-12-01", closes: "2027-01-30" },
-  early: { label: "Early Bird Registration (Non-CHRIST)", url: "", opens: "2026-12-01", closes: "2027-01-15" },
-  regular: { label: "Regular Registration (Non-CHRIST)", url: "", opens: "2026-12-01", closes: "2027-01-30" },
+/** When each registration window is open (dates inclusive, IST). */
+export const registrationWindows: Record<LinkKey, { opens: string; closes: string }> = {
+  christ: { opens: "2026-12-01", closes: "2027-01-30" },
+  early: { opens: "2026-12-01", closes: "2027-01-15" },
+  regular: { opens: "2026-12-01", closes: "2027-01-30" },
 };
+
+/**
+ * Everyone pays on one portal, South Indian Bank FeeBook. It lists other CHRIST events too, so the
+ * delegate must pick the conference's own entry from its "Select Category" list (see portalCategory).
+ */
+export const paymentPortal = { url: "https://feebook.southindianbank.com/FeeBookUser/org?id=323", name: "South Indian Bank FeeBook" };
+
+const PORTAL_PREFIX = "Intl. Interdisc. Conf._BBA_";
+const portalGroup: Record<Region, string> = { christ: "Christites", national: "Indian", international: "Foreign" };
+const portalType: Record<RegistrationCategory, string> = { ugpg: "Students", faculty: "Faculty/PhD", scholar: "Faculty/PhD", industry: "Industry", attendee: "Attendee" };
+
+/** The exact entry to choose on the portal, as it is spelled there; null where the category is not offered (CHRIST industry). */
+export function portalCategory(region: Region, category: RegistrationCategory): string | null {
+  if (region === "christ" && category === "industry") return null;
+  return PORTAL_PREFIX + portalGroup[region] + "_" + portalType[category];
+}
 
 const istStart = (d: string) => new Date(d + "T00:00:00+05:30").getTime();
 const istEnd = (d: string) => new Date(d + "T23:59:59+05:30").getTime();
 
 /** Which link applies right now: "soon" before any opens, "closed" after. Non-CHRIST delegates get early bird while it runs. */
 export function activeLink(christ: boolean, now = Date.now()): LinkKey | "soon" | "closed" {
-  const open = (k: LinkKey) => now >= istStart(registrationLinks[k].opens) && now <= istEnd(registrationLinks[k].closes);
+  const open = (k: LinkKey) => now >= istStart(registrationWindows[k].opens) && now <= istEnd(registrationWindows[k].closes);
   const keys: LinkKey[] = christ ? ["christ"] : ["early", "regular"];
   const hit = keys.find(open);
   if (hit) return hit;
-  return now < istStart(registrationLinks[keys[0]].opens) ? "soon" : "closed";
+  return now < istStart(registrationWindows[keys[0]].opens) ? "soon" : "closed";
 }

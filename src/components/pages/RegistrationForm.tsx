@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ArrowSquareOut, IdentificationCard, X } from "@phosphor-icons/react";
+import { ArrowSquareOut, Check, Copy, IdentificationCard, X } from "@phosphor-icons/react";
 import {
   activeLink,
   feeDeadlines,
   fees,
   formatFee,
+  paymentPortal,
+  portalCategory,
   registrationCategories,
-  registrationLinks,
+  registrationWindows,
   type LinkKey,
   type Region,
   type RegistrationCategory,
@@ -51,8 +53,8 @@ const fmtDate = (iso: string) => new Date(iso + "T12:00:00+05:30").toLocaleDateS
 
 /**
  * Registration: name, designation, affiliation (CHRIST delegates add their ID card), and category.
- * Once those are in, it shows the fee and the payment link for the window that is open now.
- * Nothing is sent from this page: the payment portal collects the details.
+ * Once those are in, it shows the fee for the window that is open now, the exact category to pick on the
+ * payment portal, and how to get through the portal. Nothing is sent from this page: the portal collects the details.
  */
 export function RegistrationForm() {
   const uid = useId();
@@ -175,21 +177,20 @@ export function RegistrationForm() {
         </Row>
       </form>
 
-      <Summary fee={fee} region={region} link={link} tier={tier} missing={missing} />
+      <Summary fee={fee} region={region} portalEntry={region && category ? portalCategory(region, category) : null} link={link} tier={tier} missing={missing} />
     </div>
   );
 }
 
-function Summary({ fee, region, link, tier, missing }: { fee: number | null | undefined; region: Region | null; link: LinkKey | "soon" | "closed" | null; tier: "early" | "regular"; missing: string[] }) {
+function Summary({ fee, region, portalEntry, link, tier, missing }: { fee: number | null | undefined; region: Region | null; portalEntry: string | null; link: LinkKey | "soon" | "closed" | null; tier: "early" | "regular"; missing: string[] }) {
   const ready = missing.length === 0;
-  const target = link && link !== "soon" && link !== "closed" ? registrationLinks[link] : null;
   const notApplicable = fee === null;
 
   let body: React.ReactNode;
   if (link === "closed") {
     body = <p className="text-ink/75">Registration for IIC 2027 has closed. Write to the organisers if you still need to register.</p>;
   } else if (fee === undefined || !region) {
-    body = <p className="text-ink/70">Choose your affiliation and category to see your fee and payment link.</p>;
+    body = <p className="text-ink/70">Choose your affiliation and category to see your fee and how to pay.</p>;
   } else if (notApplicable) {
     body = <p className="text-ink/75">This category is not offered to CHRIST-affiliated delegates. Choose another category, or write to the organisers if you are unsure.</p>;
   } else {
@@ -203,28 +204,40 @@ function Summary({ fee, region, link, tier, missing }: { fee: number | null | un
   }
 
   let action: React.ReactNode = null;
-  if (fee !== undefined && region && !notApplicable) {
+  if (fee !== undefined && region && !notApplicable && link) {
     if (link === "soon") {
       const k = region === "christ" ? "christ" : "early";
-      action = <Note>Registration opens on {keep(fmtDate(registrationLinks[k].opens))}.</Note>;
-    } else if (target) {
-      action = (
+      action = <Note>Registration opens on {keep(fmtDate(registrationWindows[k].opens))}.</Note>;
+    } else if (link !== "closed") {
+      action = !ready ? (
+        <Note>Add {listOf(missing)} to continue.</Note>
+      ) : (
         <div className="mt-8">
-          <p className="mb-3 text-sm font-medium text-ink/70">{target.label}</p>
-          {!ready ? (
-            <Note>Add {listOf(missing)} to continue.</Note>
-          ) : target.url ? (
-            <a href={target.url} target="_blank" rel="noopener noreferrer" className="btn btn--brand">
-              <span>Proceed to Payment</span>
-              <span className="btn-tile" aria-hidden>
-                <span className="grid place-items-center"><ArrowSquareOut size={17} weight="bold" /></span>
-                <span className="grid place-items-center"><ArrowSquareOut size={17} weight="bold" /></span>
-              </span>
-            </a>
-          ) : (
-            <Note>The payment link will be posted here soon.</Note>
-          )}
-          {ready && target.url && <p className="mt-4 text-sm text-ink/60">Opens the payment page in a new tab. Enter the same details there{region === "christ" ? " and upload your ID card" : ""}.</p>}
+          {portalEntry && <PortalEntry entry={portalEntry} />}
+          <a href={paymentPortal.url} target="_blank" rel="noopener noreferrer" className="btn btn--brand mt-6">
+            <span>Proceed to Payment</span>
+            <span className="btn-tile" aria-hidden>
+              <span className="grid place-items-center"><ArrowSquareOut size={17} weight="bold" /></span>
+              <span className="grid place-items-center"><ArrowSquareOut size={17} weight="bold" /></span>
+            </span>
+          </a>
+          <h3 className="mt-8 mb-3 text-sm font-semibold tracking-[0.12em] text-ink/60 uppercase">How to Pay</h3>
+          <ol className="space-y-2.5 text-sm leading-relaxed text-ink/80">
+            {[
+              <>Open the payment portal with the button above ({paymentPortal.name}, opens in a new tab).</>,
+              <>
+                In <b className="font-semibold text-ink">Select Category</b>, choose the entry shown above. The conference&rsquo;s entries start with &ldquo;Intl. Interdisc. Conf.&rdquo;; ignore other events such as &ldquo;ECE ISSF Conf.&rdquo;.
+              </>,
+              <>Type the captcha code and press <b className="font-semibold text-ink">Continue</b>.</>,
+              <>Enter the same details as on this form{region === "christ" ? ", keep your CHRIST ID card ready," : ""} and pay {formatFee(fee as number, region)}.</>,
+              <>Save the receipt. You can download it again later with <b className="font-semibold text-ink">Get Receipt</b> on the portal.</>,
+            ].map((step, i) => (
+              <li key={i} className="flex gap-3">
+                <span aria-hidden className="mt-px grid size-6 flex-none place-items-center rounded-full bg-white text-xs font-semibold text-brand-ink ring-1 ring-brand/20">{i + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       );
     }
@@ -236,6 +249,48 @@ function Summary({ fee, region, link, tier, missing }: { fee: number | null | un
       {body}
       {action}
     </aside>
+  );
+}
+
+/** The portal's category name for this delegate, spelled exactly as the portal lists it, with a copy button. */
+function PortalEntry({ entry }: { entry: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
+  const copy = () => {
+    navigator.clipboard?.writeText(entry).then(() => setCopied(true), () => {});
+  };
+  return (
+    <div>
+      <p className="mb-2 text-sm font-medium text-ink/70">Select this category on the portal</p>
+      <div className="flex items-center gap-2 rounded-[14px] bg-white p-1.5 pl-4 ring-1 ring-brand/25">
+        <code className="min-w-0 flex-1 py-2 font-[inherit] text-[14px] leading-snug font-medium text-brand-deep">
+          {/* Wrap only after the underscores, so a word like "Faculty" never splits on a phone. */}
+          {entry.split("_").map((part, i, all) => (
+            <span key={i}>
+              {part}
+              {i < all.length - 1 && (
+                <>
+                  _<wbr />
+                </>
+              )}
+            </span>
+          ))}
+        </code>
+        <button
+          type="button"
+          onClick={copy}
+          className="flex h-10 flex-none items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-soft"
+          aria-label={copied ? "Copied" : "Copy category name"}
+        >
+          {copied ? <Check size={16} weight="bold" /> : <Copy size={16} />}
+          <span>{copied ? "Copied" : "Copy"}</span>
+        </button>
+      </div>
+    </div>
   );
 }
 
