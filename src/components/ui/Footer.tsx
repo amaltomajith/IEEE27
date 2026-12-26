@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight, EnvelopeSimple, MapPin, Phone } from "@phosphor-icons/react/dist/ssr";
-import { nav, site } from "@/content/site";
+import { nav, partners, site } from "@/content/site";
 import { venue } from "@/content/venue";
 import { conveners } from "@/content/contact";
 import { ConferenceLockup } from "./Lockup";
@@ -13,6 +13,7 @@ import { Phrases } from "@/components/ui/Phrases";
 import { EmailText } from "@/components/ui/EmailText";
 
 const card = "min-w-0 rounded-[clamp(16px,1.6vw,24px)] bg-white p-[clamp(20px,2vw,32px)] shadow-[0_1px_0_rgb(10_26_64/0.04)]";
+const lift = "relative shrink-0 transition-transform duration-500 [transition-timing-function:var(--ease-out)] hover:-translate-y-1";
 
 export function Footer() {
   return (
@@ -24,11 +25,19 @@ export function Footer() {
           <div data-snap="down" className="min-w-0">
             <ConferenceLockup size="footer" host masked className="text-ink" />
           </div>
-          {/* Host logo on a card like the ones below, so it reads cleanly over the slash. */}
-          <a href={site.universityUrl} target="_blank" rel="noopener noreferrer" aria-label="CHRIST (Deemed to be University)" className={`${card} relative shrink-0 transition-transform duration-500 [transition-timing-function:var(--ease-out)] hover:-translate-y-1`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/brand/christ-logo.webp" alt="CHRIST (Deemed to be University)" width={480} height={153} loading="lazy" className="h-[clamp(44px,4.6vw,80px)] w-auto" />
-          </a>
+          {/* Host and partner logos on cards like the ones below, so they read cleanly over the slash. */}
+          <div className="flex flex-wrap gap-3">
+            <a href={site.universityUrl} target="_blank" rel="noopener noreferrer" aria-label="CHRIST (Deemed to be University)" className={`${card} ${lift}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/brand/christ-logo.webp" alt="CHRIST (Deemed to be University)" width={480} height={153} loading="lazy" className="h-[clamp(44px,4.6vw,80px)] w-auto" />
+            </a>
+            {partners.map((p) => (
+              <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.kind === "sponsor" ? "Sponsor" : "Partner"}: ${p.name}`} className={`${card} ${lift} grid place-items-center`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.logo} alt={p.name} width={p.w} height={p.h} loading="lazy" className="h-[clamp(30px,3.2vw,54px)] w-auto" />
+              </a>
+            ))}
+          </div>
         </div>
         {/* xl: links over the next deadline | conveners over the email | the venue down the full height.
             md: the same pairs in two columns, the venue across the bottom. Phones: one column in source order. */}

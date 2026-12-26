@@ -15,7 +15,7 @@ import { PillButton } from "@/components/ui/PillButton";
 import { onFrame } from "@/lib/frame";
 import { acquireScrollLock } from "@/lib/scroll";
 import { clamp, smoothstep } from "@/lib/damp";
-import { site, heroCampusPhoto } from "@/content/site";
+import { site, heroCampusPhoto, partners } from "@/content/site";
 import { keep } from "@/lib/keep";
 
 const INTRO_KEY = "iic-intro-seen";
@@ -369,18 +369,36 @@ function HeroCopy({ ghost = false }: { ghost?: boolean }) {
         {/* Conference identity: the full event name leads, the host university sits under it.
             It is the first dock for the name, which snaps into the nav once scrolled past. */}
         <div className="fade-up mb-[clamp(18px,3vh,40px)]">
-          {/* The host's mark, part of the page: it scrolls away with the hero rather than riding in the nav. */}
-          <a
-            href={ghost ? undefined : site.universityUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="CHRIST (Deemed to be University)"
-            data-host-mark={ghost ? undefined : ""}
-            className={`mb-[clamp(14px,2.4vh,28px)] block w-fit ${hide}`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/brand/christ-logo.webp" alt="CHRIST (Deemed to be University)" width={480} height={153} className="h-[clamp(40px,4.6vw,68px)] w-auto" />
-          </a>
+          {/* The host's mark, part of the page: it scrolls away with the hero rather than riding in the nav.
+              Partners and sponsors follow it on the same line, each after a hairline, at the host mark's height. */}
+          <div className={`mb-[clamp(14px,2.4vh,28px)] flex flex-wrap items-center gap-x-[clamp(14px,1.6vw,28px)] gap-y-3 ${hide}`}>
+            <a
+              href={ghost ? undefined : site.universityUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="CHRIST (Deemed to be University)"
+              data-host-mark={ghost ? undefined : ""}
+              className="block w-fit"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/brand/christ-logo.webp" alt="CHRIST (Deemed to be University)" width={480} height={153} className="h-[clamp(40px,4.6vw,68px)] w-auto" />
+            </a>
+            {partners.map((p) => (
+              <a
+                key={p.name}
+                href={ghost ? undefined : p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${p.kind === "sponsor" ? "Sponsor" : "Partner"}: ${p.name}`}
+                tabIndex={ghost ? -1 : undefined}
+                className="flex items-center gap-x-[clamp(14px,1.6vw,28px)] opacity-90 transition-opacity hover:opacity-100"
+              >
+                <span aria-hidden className="h-[clamp(30px,3.4vw,50px)] w-px bg-ink/15" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.logo} alt={p.name} width={p.w} height={p.h} className="h-[clamp(26px,3vw,44px)] w-auto" />
+              </a>
+            ))}
+          </div>
           <div data-snap={ghost ? undefined : "up"} className="w-fit" {...clear}>
             <ConferenceLockup size="hero" host className="text-ink" />
           </div>

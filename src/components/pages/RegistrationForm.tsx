@@ -73,13 +73,15 @@ export function RegistrationForm() {
   const link = now === null || !affiliation ? null : activeLink(christ, now);
   const tier = link === "regular" ? "regular" : "early";
   const fee = row && region ? (region === "christ" ? row.christ : row[region][tier]) : undefined;
+  const payOpen = typeof fee === "number" && !!region && (link === "christ" || link === "early" || link === "regular");
 
+  // Phones stack form, fee, steps. From lg the steps sit under the short form, beside the fee panel.
   return (
     <div className="grid gap-3 lg:grid-cols-[1.25fr_1fr] lg:items-start">
       <form
         noValidate
         onSubmit={(e) => e.preventDefault()}
-        className="grid gap-6 rounded-[var(--radius-l)] bg-white p-[clamp(24px,3vw,48px)] ring-1 ring-ink/5"
+        className="grid gap-6 rounded-[var(--radius-l)] bg-white p-[clamp(24px,3vw,48px)] ring-1 ring-ink/5 lg:col-start-1 lg:row-start-1"
       >
         <h2 className="t-h3">Find Your Fee</h2>
         <p className="-mt-3 text-sm text-muted">Answer these to see your fee. Your details and payment are taken on the bank&rsquo;s portal.</p>
@@ -114,6 +116,7 @@ export function RegistrationForm() {
       </form>
 
       <Summary fee={fee} region={region} portalEntry={region && category ? portalCategory(region, category) : null} link={link} tier={tier} />
+      {payOpen && <HowToPay amount={formatFee(fee, region)} />}
     </div>
   );
 }
@@ -154,34 +157,49 @@ function Summary({ fee, region, portalEntry, link, tier }: { fee: number | null 
               <span className="grid place-items-center"><ArrowSquareOut size={17} weight="bold" /></span>
             </span>
           </a>
-          <h3 className="mt-8 mb-3 text-sm font-semibold tracking-[0.12em] text-ink/60 uppercase">How to Pay</h3>
-          <ol className="space-y-2.5 text-sm leading-relaxed text-ink/80">
-            {[
-              <>Open the payment portal with the button above ({paymentPortal.name}, opens in a new tab).</>,
-              <>
-                In <b className="font-semibold text-ink">Select Category</b>, choose the entry shown above. The conference&rsquo;s entries start with &ldquo;Intl. Interdisc. Conf.&rdquo;; ignore other events such as &ldquo;ECE ISSF Conf.&rdquo;.
-              </>,
-              <>Type the captcha code and press <b className="font-semibold text-ink">Continue</b>.</>,
-              <>Enter your details and pay {formatFee(fee as number, region)}.</>,
-              <>Save the receipt. You can download it again later with <b className="font-semibold text-ink">Get Receipt</b> on the portal.</>,
-            ].map((step, i) => (
-              <li key={i} className="flex gap-3">
-                <span aria-hidden className="mt-px grid size-6 flex-none place-items-center rounded-full bg-white text-xs font-semibold text-brand-ink ring-1 ring-brand/20">{i + 1}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
         </div>
       );
     }
   }
 
   return (
-    <aside aria-live="polite" className="glow-bottom relative overflow-hidden rounded-[var(--radius-l)] bg-brand-soft p-[clamp(24px,3vw,48px)] text-ink lg:sticky lg:top-[calc(var(--header-h)+24px)]">
-      <h2 className="t-h3 mb-6">Your Fee</h2>
-      {body}
-      {action}
+    <aside aria-live="polite" className="glow-bottom relative overflow-clip rounded-[var(--radius-l)] bg-brand-soft p-[clamp(24px,3vw,48px)] text-ink lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+      {/* The panel runs the height of the form and the steps beside it; its contents stay in view while scrolling. */}
+      <div className="lg:sticky lg:top-[calc(var(--header-h)+32px)]">
+        <h2 className="t-h3 mb-6">Your Fee</h2>
+        {body}
+        {action}
+      </div>
     </aside>
+  );
+}
+
+/** The way through the FeeBook portal: campus, fee name, then the conference's own category. */
+function HowToPay({ amount }: { amount: string }) {
+  const B = ({ children }: { children: React.ReactNode }) => <b className="font-semibold text-ink">{children}</b>;
+  const steps: React.ReactNode[] = [
+    <>Open the payment portal with <B>Proceed to Payment</B> ({paymentPortal.name}, opens in a new tab).</>,
+    <>In the first box, make sure <B>CHRIST (DEEMED TO BE UNIVERSITY) KENGERI CAMPUS</B> is selected.</>,
+    <>In <B>Select Fee Name</B>, choose <B>CONFERENCE</B>. The <B>Select Category</B> box appears only after this.</>,
+    <>
+      In <B>Select Category</B>, choose the entry shown on this page. The conference&rsquo;s entries start with &ldquo;Intl. Interdisc. Conf.&rdquo;; ignore other events such as &ldquo;ECE ISSF Conf.&rdquo;.
+    </>,
+    <>Type the captcha code and press <B>Continue</B>.</>,
+    <>Enter your details and pay {amount}.</>,
+    <>Save the receipt. You can download it again later with <B>Get Receipt</B> on the portal.</>,
+  ];
+  return (
+    <section aria-labelledby="how-to-pay" className="rounded-[var(--radius-l)] bg-white p-[clamp(24px,3vw,48px)] ring-1 ring-ink/5 lg:col-start-1 lg:row-start-2">
+      <h2 id="how-to-pay" className="t-h3 mb-6">How to Pay</h2>
+      <ol className="space-y-3.5 text-[15px] leading-relaxed text-ink/80">
+        {steps.map((step, i) => (
+          <li key={i} className="flex gap-3.5">
+            <span aria-hidden className="mt-px grid size-7 flex-none place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand-ink">{i + 1}</span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 

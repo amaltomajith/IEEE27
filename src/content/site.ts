@@ -38,7 +38,18 @@ export const campusVideo = {
 /** School of Architecture block, Kengeri campus (original photo in img/), cropped portrait for the resting hero slash. */
 export const heroCampusPhoto = "/images/hero/kengeri-architecture.webp";
 
-export type School = { name: string; short: string; url: string; image: string; venueImage: string };
+/**
+ * Logo partners and sponsors, shown beside the CHRIST mark at the top of the home page and in the footer.
+ * Logos are single-colour, transparent, cropped tight to the mark (`h` = their pixel size).
+ * To add a sponsor, drop its logo in public/images/brand/ and add an entry with kind "sponsor".
+ */
+export type Partner = { name: string; kind: "partner" | "sponsor"; url: string; logo: string; w: number; h: number };
+
+export const partners: Partner[] = [
+  { name: "JUNIA", kind: "partner", url: "https://www.junia.com/en/", logo: "/images/brand/junia-logo.webp", w: 929, h: 459 },
+];
+
+export type School ={ name: string; short: string; url: string; image: string; venueImage: string };
 
 export const organizers: School[] = [
   {
