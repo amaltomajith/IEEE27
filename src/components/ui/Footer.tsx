@@ -34,7 +34,7 @@ export function Footer() {
             {partners.map((p) => (
               <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.kind === "sponsor" ? "Sponsor" : "Partner"}: ${p.name}`} className={`${card} ${lift} grid place-items-center`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.logo} alt={p.name} width={p.w} height={p.h} loading="lazy" className="h-[clamp(30px,3.2vw,54px)] w-auto" />
+                <img src={p.logo} alt={p.name} width={p.w} height={p.h} loading="lazy" className="h-[clamp(44px,4.6vw,80px)] w-auto" />
               </a>
             ))}
           </div>

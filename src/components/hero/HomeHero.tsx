@@ -391,11 +391,11 @@ function HeroCopy({ ghost = false }: { ghost?: boolean }) {
                 rel="noopener noreferrer"
                 aria-label={`${p.kind === "sponsor" ? "Sponsor" : "Partner"}: ${p.name}`}
                 tabIndex={ghost ? -1 : undefined}
-                className="flex items-center gap-x-[clamp(14px,1.6vw,28px)] opacity-90 transition-opacity hover:opacity-100"
+                className="flex items-center gap-x-[clamp(14px,1.6vw,28px)]"
               >
-                <span aria-hidden className="h-[clamp(30px,3.4vw,50px)] w-px bg-ink/15" />
+                <span aria-hidden className="h-[clamp(36px,4.2vw,60px)] w-px bg-ink/15" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.logo} alt={p.name} width={p.w} height={p.h} className="h-[clamp(26px,3vw,44px)] w-auto" />
+                <img src={p.logo} alt={p.name} width={p.w} height={p.h} className="h-[clamp(46px,5.2vw,78px)] w-auto" />
               </a>
             ))}
           </div>

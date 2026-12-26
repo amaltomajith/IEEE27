@@ -46,7 +46,7 @@ export const heroCampusPhoto = "/images/hero/kengeri-architecture.webp";
 export type Partner = { name: string; kind: "partner" | "sponsor"; url: string; logo: string; w: number; h: number };
 
 export const partners: Partner[] = [
-  { name: "JUNIA", kind: "partner", url: "https://www.junia.com/en/", logo: "/images/brand/junia-logo.webp", w: 929, h: 459 },
+  { name: "JUNIA", kind: "partner", url: "https://www.junia.com/en/", logo: "/images/brand/junia-logo.webp", w: 930, h: 610 },
 ];
 
 export type School ={ name: string; short: string; url: string; image: string; venueImage: string };
